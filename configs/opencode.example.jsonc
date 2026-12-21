@@ -15,10 +15,9 @@
           "modelID": "OBLITERATUS/Qwen4-35B-A3B-OBLITERATED",
           "name": "Qwen4 35B A3B OBLITERATED",
           "limit": {
-            // Match your active GPU tier's per-slot context:
-            //   a100_80gb default: 65536 (4 slots x 65536 = 262144 total)
-            //   a100_40gb override: 262144 (1 slot x 262144)
-            "context": 65536
+            // Both a100_80gb (2x512K) and a100_40gb (1x512K) expose 524,288 tokens/slot.
+            // Setting 400,000 triggers OpenCode autocompact at ~400K with ~124K headroom.
+            "context": 400000
           }
         }
       }

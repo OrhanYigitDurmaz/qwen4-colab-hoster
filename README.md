@@ -36,11 +36,11 @@ Self-contained Google Colab hoster for [`OBLITERATUS/Qwen4-35B-A3B-OBLITERATED`]
 
 ## Supported GPU Tiers
 
-| Tier | Typical Hardware | Engine / Quant | Context | Parallel Slots |
-| --- | --- | --- | --- | --- |
-| `a100_80gb` / `h100_80gb` / `g4_blackwell_96gb` | A100 80 GB, H100 80 GB, G4 96 GB | `llama_cpp` / `Q8_0` (59.1 GB) | `262,144` total (`65,536`/slot) | `4` |
-| `a100_40gb` | A100 40 GB | `llama_cpp` / `Q4_K_M` (35.5 GB) | `262,144` total (`262,144`/slot) | `1` |
-| `l4_24gb` | L4 24 GB | `llama_cpp` / `Q4_K_M` (35.5 GB) | `65,536` | `1` |
+| Tier | Typical Hardware | Engine / Quant | Context | Parallel Slots | Client Autocompact |
+| --- | --- | --- | --- | --- | --- |
+| `a100_80gb` / `h100_80gb` / `g4_blackwell_96gb` | A100 80 GB, H100 80 GB, G4 96 GB | `llama_cpp` / `Q8_0` (59.1 GB) | `1,048,576` total (`524,288`/slot) | `2` | `400,000` |
+| `a100_40gb` | A100 40 GB | `llama_cpp` / `Q4_K_M` (35.5 GB) | `524,288` total (`524,288`/slot) | `1` | `400,000` |
+| `l4_24gb` | L4 24 GB | `llama_cpp` / `Q4_K_M` (35.5 GB) | `65,536` | `1` | `65,536` |
 
 The 20B Per-Layer Embedding (PLE) table is offloaded to host RAM (`-ot per_layer_token_embd=CPU`).
 
@@ -73,7 +73,13 @@ colab status -s qwen4-a100
 ### 3. Launch the stack
 
 ```bash
+# Auto-detect existing session hardware
 PYTHON_BIN=.venv/bin/python ./scripts/colab/start_qwen_session.sh qwen4-a100
+
+# Or explicitly choose runtime tier when provisioning a new session:
+#   a100-80gb -> A100 High-RAM, Q8_0, 2x 512K context
+#   a100-40gb -> A100 Standard, Q4_K_M, 1x 512K context
+QWEN_RUNTIME=a100-40gb PYTHON_BIN=.venv/bin/python ./scripts/colab/start_qwen_session.sh qwen4-a100
 ```
 
 By default this:

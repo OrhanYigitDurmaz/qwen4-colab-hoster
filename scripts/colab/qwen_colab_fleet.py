@@ -1088,6 +1088,12 @@ def _build_parser() -> argparse.ArgumentParser:
 
     p_start = sub.add_parser("start", help="Provision headless Colab GPU session and host Qwen4-35B.")
     p_start.add_argument("-s", "--session", required=True, help="Session name (recommended prefix: qwen4-01).")
+    p_start.add_argument(
+        "--runtime",
+        default=os.environ.get("QWEN_RUNTIME", "auto"),
+        choices=("auto", "a100-80gb", "a100-40gb"),
+        help="Preset runtime tier: 'a100-80gb' (A100 High-RAM, Q8_0, 2x512K) or 'a100-40gb' (A100 Standard, Q4_K_M, 1x512K).",
+    )
     p_start.add_argument("--gpu", default="A100", choices=SUPPORTED_COLAB_GPUS)
     p_start.add_argument("--fallback-gpus", default="H100,A100,L4", help="Comma-separated fallback GPUs or 'none'.")
     p_start.add_argument("--gpu-max-rounds", type=int, default=3)
@@ -1169,16 +1175,29 @@ def main(argv: Optional[Sequence[str]] = None, *, manager: Optional[QwenColabFle
                 return 2
             raw_fb = str(args.fallback_gpus or "").strip()
             fallbacks = () if raw_fb.lower() == "none" else tuple(g.strip() for g in raw_fb.split(",") if g.strip())
+            eff_gpu = args.gpu
+            eff_high_mem = not args.no_high_mem
+            eff_quant = args.quant
+            if args.runtime == "a100-80gb":
+                eff_gpu = "A100"
+                eff_high_mem = True
+                if eff_quant == "auto":
+                    eff_quant = "Q8_0"
+            elif args.runtime == "a100-40gb":
+                eff_gpu = "A100"
+                eff_high_mem = False
+                if eff_quant == "auto":
+                    eff_quant = "Q4_K_M"
             spec = QwenSessionSpec(
                 session=args.session,
-                gpu=args.gpu,
-                high_mem=not args.no_high_mem,
+                gpu=eff_gpu,
+                high_mem=eff_high_mem,
                 fallback_gpus=fallbacks,
                 gpu_max_rounds=args.gpu_max_rounds,
                 gpu_backoff_base=args.gpu_backoff_base,
                 gpu_backoff_max=args.gpu_backoff_max,
                 engine=args.engine,
-                quant=args.quant,
+                quant=eff_quant,
                 model_id=args.model_id,
                 api_key=api_key,
                 router_url=args.router_url,

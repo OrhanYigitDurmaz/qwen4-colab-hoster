@@ -440,13 +440,13 @@ def detect_qwen4_gpu_profile(
             supported=True,
             reason=(
                 f"{gpu_name} (sm_{cc_major}{cc_minor}, {eff_vram:.1f} GiB VRAM): "
-                f"llama-server {chosen_quant} (full GPU MoE offload, PLE in host RAM, 262K ctx for coding agents, MTP). "
+                f"llama-server {chosen_quant} (full GPU MoE offload, PLE in host RAM, 2x512K ctx for coding agents, MTP). "
                 "Pass --engine vllm for native BF16 + multimodal vision."
             ),
             engine="llama_cpp",
             quant=chosen_quant,
-            ctx_size=262144,
-            parallel=4,
+            ctx_size=1048576,
+            parallel=2,
             ncmoe=0,
             moe_cache_mib=0,
             offload_ple_cpu=True,
@@ -491,8 +491,8 @@ def detect_qwen4_gpu_profile(
         chosen_quant = "Q8_0" if (req_quant == "Q8_0" and eff_vram >= 44.0) else "Q4_K_M"
         ncmoe = 6 if chosen_quant == "Q8_0" else 0
         if tier_id == "a100_40gb" and chosen_quant == "Q4_K_M":
-            # Deployment override (user request): single-slot 256K context on 40GB A100.
-            ctx = 262144
+            # Single-slot 512K context on 40GB A100 (paired with ~400K client autocompact).
+            ctx = 524288
             parallel = 1
         else:
             ctx = 131072 if chosen_quant == "Q4_K_M" else 98304

@@ -24,6 +24,7 @@ fi
 ARGS=(
   start
   -s "${SESSION}"
+  --runtime "${QWEN_RUNTIME:-auto}"
   --gpu "${QWEN_GPU:-A100}"
   --fallback-gpus "${QWEN_FALLBACK_GPUS:-none}"
   --gpu-max-rounds "${QWEN_GPU_MAX_ROUNDS:-1}"
