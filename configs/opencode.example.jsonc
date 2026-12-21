@@ -1,0 +1,27 @@
+// Add this under "providers" in ~/.config/opencode/opencode.jsonc
+// Store your QWEN_API_KEY in OpenCode's credential store under "colab-qwen"
+// (or export QWEN_API_KEY in the OpenCode environment).
+{
+  "providers": {
+    "colab-qwen": {
+      "name": "Colab Qwen4 35B",
+      "env": ["QWEN_API_KEY"],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://ai.example.com/v1"
+      },
+      "models": {
+        "qwen4-35b": {
+          "modelID": "OBLITERATUS/Qwen4-35B-A3B-OBLITERATED",
+          "name": "Qwen4 35B A3B OBLITERATED",
+          "limit": {
+            // Match your active GPU tier's per-slot context:
+            //   a100_80gb default: 65536 (4 slots x 65536 = 262144 total)
+            //   a100_40gb override: 262144 (1 slot x 262144)
+            "context": 65536
+          }
+        }
+      }
+    }
+  }
+}

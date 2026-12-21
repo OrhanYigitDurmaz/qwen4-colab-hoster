@@ -1,0 +1,14 @@
+qwen4-colab-hoster
+Copyright 2026 Orhan Yiğit Durmaz
+
+This project includes code derived from `qwen-35b-hoster-on-colab-gpus`
+(Apache License, Version 2.0).
+
+Modifications made in this repository:
+- Trimmed to a standalone single-user Colab + Cloudflare Named Tunnel deployment
+  (removed multi-account router, fleet supervisor, watchdog, and Docker worker).
+- Raised default idle auto-unassign timeout from 900s (15 min) to 3600s (1 hour)
+  across fleet launcher, bootstrap script, bridge, and notebook.
+- Configured A100-40GB Q4_K_M profile to 1x 262,144 context per slot.
+- Added standalone `adopt_session.py` helper, OpenCode config example, and
+  private-repo `GITHUB_TOKEN` support in the Colab notebook.

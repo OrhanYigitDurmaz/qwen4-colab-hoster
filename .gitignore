@@ -1,0 +1,23 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+qwen_env
+*.pem
+*.key
+
+# Local operational notes (machine-specific)
+AGENTS.md
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Logs & scratch
+*.log
+.DS_Store

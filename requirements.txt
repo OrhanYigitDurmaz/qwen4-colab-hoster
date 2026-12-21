@@ -1,0 +1,2 @@
+# Runtime dependencies for local controller and worker staging
+huggingface_hub[hf_transfer]>=0.25.0,<2.0.0
